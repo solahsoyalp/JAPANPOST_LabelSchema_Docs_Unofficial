@@ -1,0 +1,149 @@
+# 出力 ゆうプリ出荷予定/実績データ（発送履歴データ）の単一ソース（B1/B3）
+# tools/generate.py が schema/output_shipping.json と docs/出力_出荷予定実績データ.md の
+# テーブル、samples のヘッダを生成します。
+# 出典：日本郵便「フィルタ設定別冊（フォーマット一覧）」2024-10-01
+meta:
+  id: output_shipping
+  title: 出力 ゆうプリ出荷予定/実績データ（発送履歴データ）
+  kind: output
+  source: 日本郵便「フィルタ設定別冊（フォーマット一覧）」2024-10-01
+  file:
+    format: CSV（カンマ／タブ区切り、区切り文字はカンマ）
+    encoding: Shift-JIS
+    header: true         # 列見出しあり
+    quote: ダブルクォーテーション
+    detail: 単純明細（明細分出力：しない）
+
+fields:
+  - {no: 1,   name: レコード番号, spec: 0固定}
+  - {no: 2,   name: ユーザーコード, spec: ログインユーザID}
+  - {no: 3,   name: 料金計算区分, spec: null以外⇒TRUE / null⇒FALSE（郵便種別=9宛名ラベルはFALSE）}
+  - {no: 4,   name: 料金計算フラグ, spec: null以外⇒TRUE / null⇒FALSE}
+  - {no: 5,   name: 料金計算エラーフラグ, spec: 0固定}
+  - {no: 6,   name: お届け先 郵便番号エラー, spec: 0固定}
+  - {no: 7,   name: お届け先 顧客コード, spec: null（出力しない）}
+  - {no: 8,   name: お届け先 郵便番号, spec: ハイフンなしで出力}
+  - {no: 9,   name: お届け先 住所, spec: 住所/住所2/住所3 を結合}
+  - {no: 10,  name: お届け先 都道府県コード, spec: 住所コードの先頭2桁}
+  - {no: 11,  name: お届け先 市区町村コード, spec: 住所コードの3桁目から3桁}
+  - {no: 12,  name: お届け先 カスタマバーコード, spec: null（出力しない）}
+  - {no: 13,  name: お届け先 氏名, spec: 名称/名称2 を結合}
+  - {no: 14,  name: お届け先 カナ名称, spec: フリガナ/フリガナ2 を結合}
+  - {no: 15,  name: お届け先 敬称, spec: "1:様 2:殿 3:御中 4:行 5:係 6:宛 9:未入力"}
+  - {no: 16,  name: お届け先 電話番号, spec: "-"}
+  - {no: 17,  name: お届け先 メールアドレス, spec: "-"}
+  - {no: 18,  name: お届け先 会員番号, spec: お届け先 検索キー}
+  - {no: 19,  name: ご依頼主 郵便番号エラー, spec: 0固定}
+  - {no: 20,  name: ご依頼主 顧客コード, spec: null（出力しない）}
+  - {no: 21,  name: ご依頼主 郵便番号, spec: "-"}
+  - {no: 22,  name: ご依頼主 住所, spec: 住所/住所2/住所3 を結合}
+  - {no: 23,  name: ご依頼主 カスタマバーコード, spec: null（出力しない）}
+  - {no: 24,  name: ご依頼主 氏名, spec: 名称/名称2 を結合}
+  - {no: 25,  name: ご依頼主 カナ名称, spec: フリガナ/フリガナ2 を結合}
+  - {no: 26,  name: ご依頼主 敬称, spec: "1:様 2:殿 3:御中 4:行 5:係 6:宛 9:未入力"}
+  - {no: 27,  name: ご依頼主 電話番号, spec: "-"}
+  - {no: 28,  name: ご依頼主 メール利用フラグ, spec: 1⇒TRUE / それ以外⇒FALSE}
+  - {no: 29,  name: ご依頼主 メールアドレス, spec: "-"}
+  - {no: 30,  name: ご依頼主 会員番号, spec: ご依頼主 検索キー}
+  - {no: 31,  name: お届け先/ご依頼主同一フラグ, spec: FALSE固定}
+  - {no: 32,  name: ご依頼主/ユーザー同一フラグ, spec: 1⇒TRUE / それ以外⇒FALSE}
+  - {no: 33,  name: 郵便種別, spec: "0:ゆうパック 1:ゆうメール 2:通常(定形) 3:通常(定形外) 9:宛名ラベル 8:その他"}
+  - {no: 34,  name: 送り状コード, spec: 送り状種別}
+  - {no: 35,  name: お届け通知ハガキ使用フラグ, spec: 1:必要⇒TRUE / それ以外⇒FALSE}
+  - {no: 36,  name: お届け通知メール使用フラグ, spec: 1:必要⇒TRUE / それ以外⇒FALSE}
+  - {no: 37,  name: 商品番号, spec: "-"}
+  - {no: 38,  name: 商品名称, spec: "-"}
+  - {no: 39,  name: 商品金額, spec: null⇒0}
+  - {no: 40,  name: こわれもの, spec: 1⇒TRUE 0⇒FALSE}
+  - {no: 41,  name: なまもの, spec: 1⇒TRUE 0⇒FALSE}
+  - {no: 42,  name: ビン類, spec: 1⇒TRUE 0⇒FALSE}
+  - {no: 43,  name: 逆さま厳禁, spec: 1⇒TRUE 0⇒FALSE}
+  - {no: 44,  name: 不在留め置き期間, spec: null⇒0}
+  - {no: 45,  name: サイズ, spec: "0:未入力 60〜170:各サイズ 00:その他"}
+  - {no: 46,  name: 商品重量（単位:ｇ）, spec: null⇒0}
+  - {no: 47,  name: 閾値重量（単位:ｇ）, spec: null⇒0（後納差出票サマリー）}
+  - {no: 48,  name: 支払方法区分, spec: "1:即納 2:別納 3:後納"}
+  - {no: 49,  name: 適用特別料金種別, spec: "0:なし 2:特別料金2 3:特別料金3 4:ゆうパック特別"}
+  - {no: 50,  name: 料金体系, spec: "1:重量 2:サイズ"}
+  - {no: 51,  name: 料金計算用サイズまたは重量, spec: 料金体系0⇒重量 / 1⇒サイズ}
+  - {no: 52,  name: 郵便番号エラー, spec: 0固定}
+  - {no: 53,  name: 差出／集荷局 郵便番号, spec: "-"}
+  - {no: 54,  name: 差出／集荷地 都道府県コード, spec: 先頭2桁を切り出す}
+  - {no: 55,  name: 差出／集荷地 市区町村コード, spec: 3桁目から3桁切り出す}
+  - {no: 56,  name: 地帯番号, spec: "0:第1地帯(市内) 1〜4:各地帯 9:なし"}
+  - {no: 57,  name: 速達・配達日指定種別, spec: "0:なし 1:速達 2:配達日指定 3:配達日希望 9:その他"}
+  - {no: 58,  name: 配達指定日／希望日, spec: YYYY/MM/DD}
+  - {no: 59,  name: 配達指定日曜日種別, spec: "0:平日 1:日曜日・休日"}
+  - {no: 60,  name: 配達希望時間, spec: "60:午前中 62〜66:時間帯 99:希望しない 00:その他"}
+  - {no: 61,  name: 書留/セキュリティ種別, spec: "0:なし 1:簡易書留 2:書留/セキュリティ"}
+  - {no: 62,  name: 保冷種別, spec: "0:なし 1:チルド 2:冷凍"}
+  - {no: 63,  name: 元／着払い種別, spec: "0:元払い 1:着払い"}
+  - {no: 64,  name: 差出方法, spec: "0:集荷 1:差出=持込"}
+  - {no: 65,  name: 割引区分, spec: "0:指定なし 1:同一あて先割引 2:複数個割引"}
+  - {no: 66,  name: 書留/セキュリティ 損害要償額, spec: null⇒0}
+  - {no: 67,  name: 基本料金, spec: "-"}
+  - {no: 68,  name: 速達・配達日指定料金, spec: null⇒0}
+  - {no: 69,  name: 保冷料金, spec: "-"}
+  - {no: 70,  name: 割引金額, spec: "-"}
+  - {no: 71,  name: 運賃等, spec: 郵便料金（基本+速達日指定+保冷-割引）}
+  - {no: 72,  name: 書留/セキュリティ料金, spec: null⇒0}
+  - {no: 73,  name: 代引引換手数料, spec: "-"}
+  - {no: 74,  name: その他料金, spec: 書留料金+代引引換手数料}
+  - {no: 75,  name: 領収金額, spec: 郵便料金+その他料金}
+  - {no: 76,  name: 代引利用区分, spec: 0:FALSE / それ以外⇒TRUE}
+  - {no: 77,  name: 消費税課税負担者フラグ, spec: "0:TRUE(課税対象) 1:FALSE(非課税)"}
+  - {no: 78,  name: 消費税計算区分, spec: "0:切捨て 1:四捨五入 2:切上げ"}
+  - {no: 79,  name: 交付種別, spec: "1:配達 2:窓口交付"}
+  - {no: 80,  name: 代引種別, spec: FALSE固定}
+  - {no: 81,  name: 代引送金方法, spec: "0:なし 1:普通為替 7:通常払込振替口座 8:電信払込振替口座 9:電信払込総合口座"}
+  - {no: 82,  name: 代引金額, spec: 引換金額}
+  - {no: 83,  name: 代引消費税金額, spec: "-"}
+  - {no: 84,  name: 代引課税対象額, spec: "-"}
+  - {no: 85,  name: 代引印紙税額, spec: "-"}
+  - {no: 86,  name: 代引送金手数料, spec: "-"}
+  - {no: 87,  name: 代引送金金額, spec: 印紙税差し引き後}
+  - {no: 88,  name: 加入者名, spec: 口座加入者名カナ}
+  - {no: 89,  name: 振替口座1, spec: "99999-X-XXXXXXXX"}
+  - {no: 90,  name: 振替口座2, spec: "XXXXX-9-XXXXXXXX"}
+  - {no: 91,  name: 振替口座3, spec: "XXXXX-X-99999999"}
+  - {no: 92,  name: 総合口座1, spec: "99999-X-XXXXXXXX"}
+  - {no: 93,  name: 総合口座2, spec: "XXXXX-9-XXXXXXXX"}
+  - {no: 94,  name: 総合口座3, spec: "XXXXX-X-99999999"}
+  - {no: 95,  name: データ通知サービス利用区分, spec: FALSE固定}
+  - {no: 96,  name: コマーシャルデータ, spec: null（出力しない）}
+  - {no: 97,  name: 受注番号, spec: "-"}
+  - {no: 98,  name: 代引まとめ利用区分, spec: 2:代引まとめ⇒TRUE / それ以外⇒FALSE}
+  - {no: 99,  name: 代引まとめバーコード, spec: null（出力しない）}
+  - {no: 100, name: 代引まとめ精算 代引金額, spec: 引換金額}
+  - {no: 101, name: 代引まとめ精算 代引消費税金額, spec: "-"}
+  - {no: 102, name: 代引まとめ精算 代引課税対象額, spec: "-"}
+  - {no: 103, name: 代引まとめ精算 代引印紙税額, spec: "-"}
+  - {no: 104, name: 代引まとめ精算 代引送金手数料, spec: "-"}
+  - {no: 105, name: 代引まとめ精算 代引送金金額, spec: 印紙税差し引き後}
+  - {no: 106, name: 代引まとめ差出データ作成済フラグ, spec: 0固定}
+  - {no: 107, name: 代引まとめ精算データ書き込み日付, spec: "-"}
+  - {no: 108, name: 代引まとめ 代金入金日, spec: "-"}
+  - {no: 109, name: 代引まとめ 計理日, spec: "-"}
+  - {no: 110, name: 代引まとめ決済手段コード, spec: "1:現金 2:小切手 3:デビット 4:クレジット"}
+  - {no: 111, name: 配達ステータス集約コード, spec: "-"}
+  - {no: 112, name: 配達ステータス明細コード, spec: 集約コード+明細コードを結合}
+  - {no: 113, name: フリー項目１, spec: フリー項目０１}
+  - {no: 114, name: フリー項目２, spec: フリー項目０２}
+  - {no: 115, name: フリー項目３, spec: フリー項目０３}
+  - {no: 116, name: フリー項目４, spec: フリー項目０４}
+  - {no: 117, name: フリー項目５, spec: フリー項目０５}
+  - {no: 118, name: 日付 出荷予定日, spec: 発送予定日 YYYY/MM/DD}
+  - {no: 119, name: 日付 出荷日, spec: 発送日 YYYY/MM/DD}
+  - {no: 120, name: 日付 出荷予定データ作成日, spec: null（出力しない）}
+  - {no: 121, name: 日付 大口FD出力日付, spec: null（出力しない）}
+  - {no: 122, name: 料金印刷指示フラグ, spec: FALSE固定}
+  - {no: 123, name: 大口FD出力フラグ, spec: FALSE固定}
+  - {no: 124, name: お届け先 メール作成済フラグ, spec: FALSE固定}
+  - {no: 125, name: ご依頼主 メール送信済フラグ, spec: FALSE固定}
+  - {no: 126, name: テストＩＤフラグ, spec: FALSE固定}
+  - {no: 127, name: お問い合わせ番号, spec: 追跡番号（戻し込みの主目的）}
+  - {no: 128, name: データ種別, spec: 0固定（0:手動入力 1:外部ファイル読み込み）}
+  - {no: 129, name: 出荷予定データ作成日時, spec: 登録年月日（システム日付）}
+  - {no: 130, name: 送り状印刷日時, spec: 送り状発行年月日（システム日付）}
+  - {no: 131, name: 下積み厳禁, spec: 1⇒TRUE 0⇒FALSE}
+  - {no: 132, name: 仕分けコード, spec: 仕分番号}

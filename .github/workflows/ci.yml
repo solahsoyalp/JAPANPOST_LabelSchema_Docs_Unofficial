@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  generate-and-validate:
+    name: 生成物チェック & CSV検証
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 依存インストール
+        run: pip install -r tools/requirements.txt
+      - name: 生成物が最新かチェック
+        run: python tools/generate.py --check
+      - name: サンプルCSVの検証（取込v3）
+        run: python tools/validate_csv.py samples/取込_標準フォーマットv3_列名.csv
+      - name: サンプルCSVの検証（出力）
+        run: python tools/validate_csv.py samples/出力_出荷予定実績データ_列名.csv --schema output_shipping
+
+  markdownlint:
+    name: Markdown lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DavidAnson/markdownlint-cli2-action@v16
+        with:
+          globs: "**/*.md"
+
+  links:
+    name: 相対リンク切れチェック
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: lychee（リポジトリ内の相対リンクのみ）
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --exclude "^https?://" "**/*.md"
+          fail: true

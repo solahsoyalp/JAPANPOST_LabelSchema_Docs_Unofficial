@@ -1,0 +1,40 @@
+name: 仕様・記載の誤り報告 / Correction
+description: 項目・桁数・コード値などの誤りや、公式資料の改版反映を報告します
+title: "[correction] "
+labels: ["correction"]
+body:
+  - type: dropdown
+    id: target
+    attributes:
+      label: 対象ドキュメント
+      options:
+        - docs/取込_標準フォーマットv3.md
+        - docs/出力_出荷予定実績データ.md
+        - docs/送り状種別コード一覧.md
+        - docs/区分コード一覧.md
+        - docs/取込バリデーション条件.md
+        - schema/source/*.yaml
+        - その他
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: 該当箇所（項目No・行など）
+      placeholder: "例：取込v3 No.46 商品サイズ／厚さ区分"
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: 誤りの内容と正しい内容
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 根拠（公式資料名・版・該当頁）
+      description: 日本郵便の公式資料のみを根拠としてください。
+      placeholder: "例：8．入出力インターフェース仕様書 / ⑨送り状種別コード一覧 / 9-1頁"
+    validations:
+      required: true
