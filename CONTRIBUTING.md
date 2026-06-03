@@ -7,20 +7,20 @@
 
 - **出典は日本郵便の公式資料のみ**を使用してください（非公式の連携ベンダー資料は混在させない）。
   変更時は根拠とした公式資料（資料名・版・該当箇所）を Issue/PR に明記してください。
-- 項目・桁数・コード値の修正は、**Markdown を直接編集しない**でください。
-  生成元の `schema/source/*.yaml` を編集し、生成し直します（下記）。
+- 項目・桁数・コード値の修正は、**docs（Markdown）を直接編集しない**でください。
+  単一ソースの `spec/*.json` を編集し、生成し直します（下記）。
 
 ## レイアウト・コード値を直す手順
 
 ```bash
 pip install -r tools/requirements.txt
 
-# 1) 単一ソースを編集
-#    schema/source/import_v3.yaml       … 取込v3 の項目
-#    schema/source/output_shipping.yaml … 出力の項目
-#    schema/source/enums.yaml           … 区分コード
+# 1) 単一ソース（JSON）を編集
+#    spec/import_v3.json        … 取込v3 の項目
+#    spec/output_shipping.json  … 出力の項目
+#    spec/enums.json            … 区分コード
 
-# 2) 生成（JSON / Markdownテーブル / サンプルCSV ヘッダ を更新）
+# 2) 生成（Markdownの項目表 / サンプルCSV ヘッダ を更新）
 python tools/generate.py
 
 # 3) 生成物が最新か確認（CIと同じチェック）

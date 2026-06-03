@@ -13,8 +13,7 @@
 - 送り状種別コード一覧（公式「8．入出力インターフェース仕様書」より抜粋）
 - 区分コード一覧（自動生成）
 - 取込バリデーション条件、用語集、docs インデックス
-- 単一ソース（`schema/source/*.yaml`）と生成スクリプト `tools/generate.py`
-- 構造化スキーマ（`schema/*.json`）
+- 単一ソース兼構造化スキーマ（`spec/*.json`）と生成スクリプト `tools/generate.py`
 - CSV 検証スクリプト `tools/validate_csv.py`
 - 列名のみのサンプルCSV（取込v3 / 出力）
 - CI（生成物の最新性チェック・サンプル検証・Markdown lint・リンク切れチェック）

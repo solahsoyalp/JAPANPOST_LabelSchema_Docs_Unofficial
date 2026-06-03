@@ -19,14 +19,20 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SCHEMA_DIR = ROOT / "schema"
+SPEC_DIR = ROOT / "spec"
 
 
 def load_schema(name: str) -> dict:
-    path = SCHEMA_DIR / f"{name}.json"
+    path = SPEC_DIR / f"{name}.json"
     if not path.exists():
-        sys.exit(f"スキーマが見つかりません: {path}（先に tools/generate.py を実行）")
-    return json.loads(path.read_text(encoding="utf-8"))
+        sys.exit(f"スキーマが見つかりません: {path}")
+    schema = json.loads(path.read_text(encoding="utf-8"))
+    # enum 参照を spec/enums.json から解決して各フィールドに enumValues を付与
+    enums = json.loads((SPEC_DIR / "enums.json").read_text(encoding="utf-8"))
+    for f in schema["fields"]:
+        if f.get("enum") and f["enum"] in enums:
+            f["enumValues"] = enums[f["enum"]]["values"]
+    return schema
 
 
 def expected_columns(schema: dict, name: str, details: int):

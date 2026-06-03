@@ -1,30 +1,28 @@
 #!/usr/bin/env python3
-"""単一ソース(YAML) → JSON / Markdownテーブル / サンプルCSVヘッダ を生成する (B3)。
+"""単一ソース(spec/*.json) → Markdownの項目表 / サンプルCSVヘッダ を生成する。
 
 使い方:
   python tools/generate.py          # 生成・上書き
   python tools/generate.py --check  # 生成結果と現状ファイルを比較（差分があれば exit 1。CI用）
 
-入力 : schema/source/{enums,import_v3,output_shipping}.yaml
-出力 : schema/{enums,import_v3,output_shipping}.json
-       docs/{取込_標準フォーマットv3,出力_出荷予定実績データ,区分コード一覧}.md の生成ブロック
-       samples/{取込_標準フォーマットv3_列名,出力_出荷予定実績データ_列名}.csv
+単一ソース（手で編集するのはここ）:
+  spec/enums.json            … 区分コード
+  spec/import_v3.json        … 取込 標準フォーマットv3 の項目
+  spec/output_shipping.json  … 出力 出荷予定/実績データ の項目
+
+生成物:
+  docs/{取込_標準フォーマットv3,出力_出荷予定実績データ,区分コード一覧}.md の生成ブロック
+  samples/{取込_標準フォーマットv3_列名,出力_出荷予定実績データ_列名}.csv
 """
 from __future__ import annotations
 import json
 import sys
 from pathlib import Path
 
-try:
-    import yaml
-except ImportError:
-    sys.exit("PyYAML が必要です: pip install pyyaml")
-
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "schema" / "source"
+SPEC = ROOT / "spec"
 DETAIL_DEFAULT = 3  # samples/Markdown に展開する明細数（取込の初期値）
 
-# ---- 生成物をメモリに組み立て、--check では現状と比較する -------------------
 _planned: dict[Path, str] = {}
 
 
@@ -33,14 +31,7 @@ def plan(path: Path, content: str) -> None:
 
 
 def load(name: str) -> dict:
-    data = yaml.safe_load((SRC / f"{name}.yaml").read_text(encoding="utf-8"))
-    # YAML 1.1 では裸の `no` がブール False と解釈されるため、フィールドキーを補正する
-    fields = data.get("fields")
-    if fields:
-        data["fields"] = [
-            {"no": f.pop(False), **f} if False in f else f for f in fields
-        ]
-    return data
+    return json.loads((SPEC / f"{name}.json").read_text(encoding="utf-8"))
 
 
 def md_table(headers: list[str], rows: list[list[str]]) -> str:
@@ -60,14 +51,12 @@ def replace_block(path: Path, key: str, body: str) -> None:
         sys.exit(f"{path} に生成マーカー {begin} / {end} がありません")
     pre = text.split(begin)[0]
     post = text.split(end)[1]
-    note = "<!-- このブロックは tools/generate.py が schema/source から生成します。直接編集しないでください。 -->"
+    note = "<!-- このブロックは tools/generate.py が spec/*.json から生成します。直接編集しないでください。 -->"
     plan(path, f"{pre}{begin}\n{note}\n\n{body}\n\n{end}{post}")
 
 
 # ---- enums ------------------------------------------------------------------
 def build_enums(enums: dict) -> None:
-    plan(ROOT / "schema" / "enums.json",
-         json.dumps(enums, ensure_ascii=False, indent=2) + "\n")
     blocks = []
     for data in enums.values():
         rows = [[k, v] for k, v in data["values"].items()]
@@ -90,36 +79,23 @@ def code_cell(f: dict, enums: dict) -> str:
 
 def build_import(spec: dict, enums: dict) -> None:
     fields = spec["fields"]
-    # 検証: enum 参照と No 連番
     for i, f in enumerate(fields, 1):
         if f["no"] != i:
             sys.exit(f"import_v3: No が不連続です (期待{i}, 実際{f['no']})")
         if f.get("enum") and f["enum"] not in enums:
             sys.exit(f"import_v3 No.{f['no']}: 未定義のenum '{f['enum']}'")
-    # JSON（enum値も解決して同梱）
-    js = {"meta": spec["meta"], "groups": spec["groups"], "fields": []}
-    for f in fields:
-        e = dict(f)
-        if f.get("enum"):
-            e["enumValues"] = enums[f["enum"]]["values"]
-        js["fields"].append(e)
-    plan(ROOT / "schema" / "import_v3.json",
-         json.dumps(js, ensure_ascii=False, indent=2) + "\n")
-    # Markdown（グループ毎）
     blocks = []
     for g in spec["groups"]:
         rows = []
         for f in fields:
             if f["group"] != g:
                 continue
-            b = f["bytes"]
+            b = f.get("bytes")
             rows.append([f["no"], f["name"], b if b is not None else "—",
                          code_cell(f, enums)])
         blocks.append(f"### {g}\n\n" + md_table(["No", "項目名", "桁(byte)", "コード値 / 補足"], rows))
     replace_block(ROOT / "docs" / "取込_標準フォーマットv3.md", "fields", "\n\n".join(blocks))
-    # sample header
-    plan(ROOT / "samples" / "取込_標準フォーマットv3_列名.csv",
-         import_header(spec) + "\n")
+    plan(ROOT / "samples" / "取込_標準フォーマットv3_列名.csv", import_header(spec) + "\n")
 
 
 def import_header(spec: dict) -> str:
@@ -138,8 +114,6 @@ def build_output(spec: dict) -> None:
     for i, f in enumerate(fields, 1):
         if f["no"] != i:
             sys.exit(f"output: No が不連続です (期待{i}, 実際{f['no']})")
-    plan(ROOT / "schema" / "output_shipping.json",
-         json.dumps(spec, ensure_ascii=False, indent=2) + "\n")
     rows = [[f["no"], f["name"], f.get("spec") or "-"] for f in fields]
     replace_block(ROOT / "docs" / "出力_出荷予定実績データ.md", "fields",
                   md_table(["No", "項目名", "出力仕様 / 補足"], rows))

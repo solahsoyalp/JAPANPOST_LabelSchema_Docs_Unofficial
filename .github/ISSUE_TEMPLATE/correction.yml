@@ -13,7 +13,7 @@ body:
         - docs/送り状種別コード一覧.md
         - docs/区分コード一覧.md
         - docs/取込バリデーション条件.md
-        - schema/source/*.yaml
+        - spec/*.json
         - その他
     validations:
       required: true

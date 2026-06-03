@@ -11,6 +11,6 @@
 
 ## 関連
 
-- 構造化データ（JSON）：[`../schema/`](../schema/)
-- 単一ソース（YAML）と生成の仕組み：[`../schema/source/`](../schema/source/) + [`../tools/generate.py`](../tools/generate.py)
+- 単一ソース（JSON・手編集対象）：[`../spec/`](../spec/)
+- 生成の仕組み：[`../tools/generate.py`](../tools/generate.py)（`spec/*.json` → Markdown表・サンプルCSV）
 - サンプルCSV：[`../samples/`](../samples/)

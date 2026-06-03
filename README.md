@@ -85,24 +85,25 @@ flowchart TD
 | [docs/区分コード一覧.md](docs/区分コード一覧.md) | 各区分項目のコード値早見表（自動生成） |
 | [docs/取込バリデーション条件.md](docs/取込バリデーション条件.md) | 取込時の固定値・取込不可・自動補正などの条件 |
 | [docs/用語集.md](docs/用語集.md) | 連携でよく使う用語の説明 |
-| [schema/](schema/) | 構造化データ（JSON）と単一ソース（YAML） |
+| [spec/](spec/) | **単一ソース（JSON・手編集対象）** 兼 構造化データ |
 | [tools/](tools/) | 生成スクリプト・CSV検証スクリプト |
 | [samples/](samples/) | 列名のみのサンプルCSV（取込v3／出力）。テンプレート用 |
 
 ### スキーマとツール（開発者向け）
 
-項目定義は **単一ソース** [`schema/source/*.yaml`](schema/source/) を正とし、
-[`tools/generate.py`](tools/generate.py) が **JSON スキーマ・Markdownの項目表・サンプルCSVのヘッダ** を生成します。
+項目定義の **単一ソースは [`spec/*.json`](spec/)** です。**修正は `spec/*.json` を編集**し、
+[`tools/generate.py`](tools/generate.py) で **Markdownの項目表・サンプルCSVのヘッダ** を再生成します
+（docs の表は生成物なので直接編集しないでください）。
 
 ```bash
 pip install -r tools/requirements.txt
-python tools/generate.py            # 生成
+python tools/generate.py            # spec/*.json → docs表・samples を生成
 python tools/generate.py --check    # 生成物が最新か検証（CIと同じ）
 python tools/validate_csv.py samples/取込_標準フォーマットv3_列名.csv          # CSV検証
 python tools/validate_csv.py samples/出力_出荷予定実績データ_列名.csv --schema output_shipping
 ```
 
-- 構造化スキーマ：[`schema/import_v3.json`](schema/import_v3.json) / [`schema/output_shipping.json`](schema/output_shipping.json) / [`schema/enums.json`](schema/enums.json)
+- 単一ソース／構造化スキーマ：[`spec/import_v3.json`](spec/import_v3.json) / [`spec/output_shipping.json`](spec/output_shipping.json) / [`spec/enums.json`](spec/enums.json)
 - 貢献方法：[CONTRIBUTING.md](CONTRIBUTING.md)／変更履歴：[CHANGELOG.md](CHANGELOG.md)
 
 ---
